@@ -36,7 +36,7 @@ runtime은 `python3 "<plugin-root>/runtime/tram.py"`로 실행한다. 아래 모
 
 ### 독립 리뷰 JSON
 
-`review` 입력은 `reviewer`(매번 새 실행 식별자), `reference`(독립 실행 reference), `adapter`, `implementer_reference`, `fresh: true`, 검토 시작 `status.snapshot`을 담은 `snapshot`, `status.task.round`를 담은 `round`, `axes`, `blocking`, `unmet`, `score`, `verdict`를 포함한다. `axes`는 서로 다른 5축의 배열이며 각 객체에 `name`, 정수 `level`(0·1·2), 비어 있지 않은 `evidence`가 필요하다. `blocking`·`unmet`은 배열, `score`는 레벨 합×10이다. `verdict`는 `pass`·`implementation-defect`·`design-problem`이다. pass는 ≥90·0축 없음·blocking/unmet 없음일 때만 허용한다.
+`review` 입력은 `reviewer`(매번 새 실행 식별자), `reference`(독립 실행 reference), `adapter`, `implementer_reference`, `fresh: true`, 검토 시작 `status.snapshot`을 담은 `snapshot`, `status.task.round`를 담은 `round`, `axes`, `blocking`, `unmet`, `score`, `verdict`를 포함한다. `axes`는 서로 다른 5축의 배열이며 각 객체에 `name`, 정수 `level`(0·1·2), 비어 있지 않은 `evidence`가 필요하다. `name`은 [리뷰 루브릭](review-rubric.md)의 축 ID `correctness`·`tests`·`reuse`·`simplicity`·`conventions`를 사용한다. full 검증은 프로필의 `reviewer.configured`가 true일 때만 시작할 수 있으며, 미설정이면 `transition --action verify`가 증거를 만들기 전에 `REVIEW_UNAVAILABLE`로 거부한다. `blocking`·`unmet`은 배열, `score`는 레벨 합×10이다. `verdict`는 `pass`·`implementation-defect`·`design-problem`이다. pass는 ≥90·0축 없음·blocking/unmet 없음일 때만 허용한다.
 
 실제 독립 실행 결과로 JSON을 채워 대상 `.tram/local/`에 host의 허용된 편집 도구로 저장한다. 동일 reviewer/reference는 재사용하지 않는다. 등록 직전 snapshot/round를 갱신해 오래된 결과를 위장하지 않는다. 리뷰·로그가 입력 snapshot을 바꾸지 않도록 `.tram/` 제외 계약을 유지한다. 사람의 PRD·Plan 검토 결과는 코드 리뷰 JSON으로 위장하지 않으며 `approve`로 기록한다.
 

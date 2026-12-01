@@ -1,5 +1,15 @@
 # Tram 릴리스 검증 기록
 
+## Claude Code 실제 호스트 fixture lifecycle · 2026-12-01
+
+- Claude Code 2.1.333에 로컬 marketplace로 설치한 `tram@tram` 0.0.1이 당시 `build/claude` 후보와 파일 단위로 같음을 확인했다(70개 파일, `identical: true`). `tests/fixtures/python` 복사본(별도 git 저장소)에서 사람이 실제 대화로 init→quick 작업→full 작업→새 세션 status/start→commit을 수행했다. 공개 Git 설치·업데이트·제거·Linux는 이번 범위가 아니다.
+- **연결·질문:** init은 `.tram/`·관리 block·로컬 기록 제외를 연결하고 pytest 부재를 확인해 `unittest discover`를 필수 검사로 제안했다. init 1회, quick 시작 2문항, full PRD 3문항이 native 선택 카드(AskUserQuestion)로 표시됐고 답변이 다음 단계에 반영됐다.
+- **quick:** 작은 변경을 quick으로 판단해 light 검증(unittest exit 0) 후 완료했다. 새 세션 status/start는 완료를 인식하고 새 전이·승인·커밋을 만들지 않았다.
+- **full:** 새 기능 요청은 full로 시작했다. PRD는 fresh reviewer 2회 검토 후 사용자 "확정", Plan은 사용자 "승인"으로 각각 기록됐고 Plan 승인이 PRD digest를 참조했다. 승인 digest와 현재 문서 hash가 일치했다. 구현 뒤 fresh `tram:reviewer`가 실제 `verify-run`·5축 채점(100/100, blocking 없음)을 수행했고 작업이 complete가 됐다.
+- **재개:** 새 세션 status는 쓰기 없이 두 작업 상태를 구분했고, start는 대상을 선택 카드로 물어 선택한 작업의 마무리 단계로 재개했다.
+- **발견·조치:** init이 `reviewer.configured: false`로 끝나 full 첫 완료가 검증 통과 뒤 `REVIEW_UNAVAILABLE`로 거부되고, 설정 변경으로 증거를 다시 만들어야 했다. 리뷰 루브릭의 한국어 축 이름과 runtime 축 ID가 달라 첫 리뷰 등록이 `INVALID_REVIEW`로 거부됐다. 후속 변경에서 full 검증 시작 시 미설정 reviewer를 증거 생성 전에 거부하고, init 안내와 루브릭에 축 ID를 병기했다. 이 변경본의 실제 호스트 재확인은 아직 하지 않았다.
+- **미해결:** commit이 HEAD를 바꿔 완료된 full 작업이 코드 변경 없이 verifying으로 되돌아가고(`changes: head`), 독립 리뷰가 다시 필요해졌다. `finishing.commit`은 기록되지 않았다. 같은 파일을 공유한 앞선 quick 작업도 낡음으로 표시됐다. 그 밖에 quick 작업 기록에 존재하지 않는 PRD·Plan 경로가 남고 `__pycache__`가 관리 `.gitignore`에 없었다. 마무리 단계의 HEAD 처리는 설계 판단이 필요해 별도 작업으로 다룬다.
+
 ## 설명 문서 정합성 확인 · 2026-11-09
 
 - README와 관련 HTML 도식을 현재 정본·검증 기록에 대조했다. README에는 선택형 하네스 관찰의 역할과 한계를 추가했고, `build/codex/README.md`·`build/claude/README.md`는 빌드로 동기화한다.

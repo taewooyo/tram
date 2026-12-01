@@ -665,6 +665,8 @@ def transition(project, slug, action, strength=None, reason=None, manual_full_co
                 if not isinstance(reason, str) or not reason.strip() or len(reason) > 500:
                     fail("LIGHT_REASON_REQUIRED", "perf light의 저위험·동작 보존 테스트 근거를 기록하세요")
                 state["light_reason"] = reason.strip()
+            if selected == "full" and not config["reviewer"]["configured"]:
+                fail("REVIEW_UNAVAILABLE", "full 검증 전에 독립 reviewer 설정(reviewer.configured)이 필요합니다")
             limit = ROUND_LIMITS[state["route"]]
             if state["round"] >= limit and not manual_full_continuation:
                 fail("ROUND_LIMIT", f"검증 라운드 상한({limit})에 도달했습니다")

@@ -133,6 +133,22 @@ class RuntimeCase(unittest.TestCase):
         self.assertEqual(len(state["task"]["verification"]), 1)
         self.assertEqual(len(state["task"]["reviews"]), 1)
 
+    def test_full_verify_is_refused_before_evidence_without_configured_reviewer(self):
+        self.configure(reviewer={"configured": False})
+        self.full()
+        self.assertError("REVIEW_UNAVAILABLE", tram.transition, self.root, self.slug, "verify")
+        state = tram.status(self.root, self.slug)["task"]
+        self.assertEqual((state["phase"], state["round"], state["verification"]), ("implementing", 0, []))
+        self.configure(reviewer={"configured": True})
+        tram.transition(self.root, self.slug, "verify")
+        self.assertEqual(tram.status(self.root, self.slug)["task"]["round"], 1)
+
+    def test_quick_light_verify_does_not_require_configured_reviewer(self):
+        self.configure(reviewer={"configured": False})
+        tram.start(self.root, self.slug, "quick")
+        tram.transition(self.root, self.slug, "verify")
+        self.assertEqual(tram.status(self.root, self.slug)["task"]["verification_strength"], "light")
+
     def test_review_must_use_the_actual_five_rubric_axes(self):
         self.configure()
         self.verifying("full")
@@ -381,6 +397,7 @@ class RuntimeCase(unittest.TestCase):
         self.assertError("ROUND_LIMIT", tram.transition, self.root, self.slug, "verify")
 
     def test_manual_full_continuation_bypasses_only_full_round_guards(self):
+        self.configure()
         self.full()
         for _ in range(5):
             tram.transition(self.root, self.slug, "verify", "full")

@@ -179,6 +179,15 @@ class PackageSmokeTests(unittest.TestCase):
                     before_resume = task_path.read_bytes()
                     self.call(package, project, "start", "--slug", "full-smoke")
                     self.assertEqual(task_path.read_bytes(), before_resume)
+                    # Full verification is refused before any evidence while the reviewer is unset.
+                    refused = subprocess.run([sys.executable, str(package / "runtime/tram.py"), "transition",
+                                              "--slug", "full-smoke", "--action", "verify", "--project", str(project)],
+                                             capture_output=True, text=True)
+                    self.assertNotEqual(refused.returncode, 0)
+                    self.assertEqual(json.loads(refused.stdout)["errorCode"], "REVIEW_UNAVAILABLE")
+                    self.assertEqual(task_path.read_bytes(), before_resume)
+                    config.write_text(json.dumps({"reviewer": {"configured": True}}))
+                    self.call(package, project, "configure", "--file", str(config))
                     self.call(package, project, "transition", "--slug", "full-smoke", "--action", "verify")
                     evidence = self.call(package, project, "verify-run", "--slug", "full-smoke", "--command", "test")
                     self.assertEqual(evidence["exit_code"], 0)
